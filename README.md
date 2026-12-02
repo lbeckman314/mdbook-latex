@@ -40,7 +40,7 @@
 
 <!-- tocstop -->
 
-An [mdbook](https://github.com/rust-lang-nursery/mdBook) backend for generating LaTeX and PDF documents. Utilizes [`md2tex`](https://github.com/lbeckman314/md2tex) for the markdown to LaTeX transformation, but with the goal of allowing alternative markdown to LaTeX converters. If you have developed your own markdown to LaTeX converter, I'd love to talk with you or share ideas! I'm at [liam@liambeckman.com](mailto:liam@liambeckman).
+An [mdbook](https://github.com/rust-lang-nursery/mdBook) backend for generating LaTeX and PDF documents. The markdown to LaTeX converter started life as [`md2tex`](https://github.com/lbeckman314/md2tex) and now lives in this crate (`src/convert.rs`), with the goal of eventually allowing alternative markdown to LaTeX converters. If you have developed your own markdown to LaTeX converter, I'd love to talk with you or share ideas! I'm at [liam@liambeckman.com](mailto:liam@liambeckman).
 
 > **Warning**: Not yet stable — may eat, shred, and atomize your laundry! See the [**Are We Stable Yet?**](#are-we-stable-yet%3F) section for a roadmap to the production release.
 
@@ -126,8 +126,10 @@ An [mdbook](https://github.com/rust-lang-nursery/mdBook) backend for generating 
 ### Requirements
 
 - [Rust](https://www.rust-lang.org/)
-- [mdbook](https://github.com/rust-lang-nursery/mdBook)
-- [Tectonic + support libraries](https://tectonic-typesetting.github.io/en-US/install.html#the-cargo-install-method)
+- [mdbook](https://github.com/rust-lang/mdBook) 0.5 or newer
+- For PDF output: the [Tectonic support libraries](https://tectonic-typesetting.github.io/en-US/install.html#the-cargo-install-method) (harfbuzz, ICU, freetype, graphite2, fontconfig, libpng) and `pkg-config`, which the embedded Tectonic engine is linked against. On macOS: `brew install pkg-config harfbuzz icu4c freetype graphite2 fontconfig libpng`.
+
+If you only need the `.tex` file (or prefer to run `xelatex`/`tectonic` yourself), you can skip the support libraries with `cargo install mdbook-latex --no-default-features`.
 
 ### Cargo install + Configuration
 
@@ -145,6 +147,19 @@ markdown = true  # default = false
 ```
 
 The next `mdbook build` command will produce LaTeX and PDF files (and the markdown file of your mdbook) in the `book/latex/` directory.
+
+All options:
+
+| Option            | Default    | Description |
+| ----------------- | ---------- | ----------- |
+| `latex`           | `true`     | Write `<title>.tex`. |
+| `pdf`             | `false`    | Typeset `<title>.pdf` with the embedded Tectonic engine (the first run downloads TeX support files). |
+| `markdown`        | `false`    | Write all chapters concatenated into `<title>.md`. |
+| `ignores`         | `[]`       | Names of chapters to leave out, e.g. `["Contributors"]`. |
+| `custom-template` | none       | Path (relative to `book.toml`) of a LaTeX template to use instead of the [built-in one](src/template.tex). The book is inserted after a `%% mdbook-latex begin` line, or before `\end{document}`. The generated LaTeX uses `hyperref`, `graphicx`, `listings`, `longtable`, `array` and `ulem`. |
+| `date`            | `\today`   | Contents of the `\date{}` macro. |
+
+Images must be PNG, JPEG or PDF; other formats (such as SVG) and remote images are skipped with a warning.
 
 ## Uninstallation
 
@@ -169,14 +184,14 @@ Then delete the `[output.latex]` configuration in `book.toml`:
 
 - [pulldown-cmark](https://github.com/raphlinus/pulldown-cmark): Parses the markdown source AST.
 - [Tectonic](https://tectonic-typesetting.github.io/en-US/): Creates the final PDF file from the transformed LaTeX code.
-- [md2tex](https://github.com/lbeckman314/md2tex): Transforms the markdown source to LaTeX. This is a fork of [md2pdf](https://gitea.tforgione.fr/tforgione/md2pdf/), a great utility for converting markdown code to LaTeX and PDF's.  I hope to eventually propose some of the updates back upstream. `md2tex` and `mdbook-latex` are developed in tandem, but are meant to be independent programs. Therefore, if one wishes to use an alternative markdown-to-tex conveter, they should be able to plug it in to `mdbook-latex` with ease.
+- [md2tex](https://github.com/lbeckman314/md2tex): The original markdown to LaTeX converter, itself a fork of [md2pdf](https://gitea.tforgione.fr/tforgione/md2pdf/), a great utility for converting markdown code to LaTeX and PDF's. As of version 0.3 its converter is vendored into this crate (`src/convert.rs`) so the two can evolve together.
 
 ## How's it Work?
 
 Broadly speaking, there are three steps, or "transformations", from `mdbook` source to PDF output:
 
-1) **mdbook source to JSON-organized markdown** (`mdbook-latex`): retreives the JSON formatted data from `mdbook`. Calls `md2tex` and `tectonic` for LaTeX and PDF generation, respectively.
-2) **markdown to LaTeX** (`md2tex`): converts markdown input to LaTeX output.
+1) **mdbook source to JSON-organized markdown** (`mdbook-latex`): retrieves the JSON formatted data from `mdbook`.
+2) **markdown to LaTeX** (`src/convert.rs`): converts each chapter's markdown to LaTeX, nesting headings according to the chapter's depth in `SUMMARY.md`, and inserts the result into the template.
 3) **LaTeX to PDF** (`tectonic`): creates PDF document from LaTeX input.
 
 ## Contributing
@@ -185,24 +200,22 @@ Pull requests, forks, and plain old copy-pasting are actively encouraged! Also, 
 
 ### I found a problem. Should I create an issue with `mdbook-latex` or `md2tex`?
 
-Either one. `mdbook-latex` can be thought of as a frontend for the LaTeX generation done by `md2tex`. So if there is a LaTeX error, you may favor creating an issue with `md2tex`. Otherwise, creating an issue with `mdbook-latex` is a good bet. But any issue is a good issue, so don't worry if it's in the "right" repository or not, I should be able to see it regardless!
+`mdbook-latex`. As of version 0.3 the markdown to LaTeX conversion happens in this crate, so LaTeX errors belong here too. But any issue is a good issue, so don't worry if it's in the "right" repository or not, I should be able to see it regardless!
 
 ## Are We Stable Yet?
 
 Below is a list of features I am currently working on (loosely in a "top-down" direction).
 
 - [x] Add support for equation delimiters "\( x^2 \)" "\[ x^2 \]".
-- [x] Allow SVG images (convert to PNG for LaTeX).
-    - [x] Configure [resvg](https://github.com/RazrFalcon/resvg) library to convert SVG's to PNG.
-    - [x] Save SVG's in `book/latex` directory to keep `src` clean.
-- [x] Add CI/CD pipeline ([travis](https://travis-ci.org/))
+- [ ] Allow SVG images (convert to PNG for LaTeX). *Supported by `md2tex` through resvg; not yet ported to the vendored converter in 0.3.*
+- [x] Add CI/CD pipeline (GitHub Actions)
 - [x] Move all LaTeX data to single template file (src/template.tex).
 - [ ] Add support for raw HTML tables.
 - [ ] Add syntax highlighting via [syntect](https://github.com/trishume/syntect) à la [lumpy-leandoc](https://github.com/ratmice/lumpy-leandoc).
 - [ ] Add parallel transformations via [Rayon](https://github.com/rayon-rs/rayon) à la [lumpy-leandoc](https://github.com/ratmice/lumpy-leandoc).
 - [ ] Use [lumpy-leandoc](https://github.com/ratmice/lumpy-leandoc)'s method for handling events (replace `current` event with `fold`).
 - [ ] Compile *The Rust Book* and *mdbook* documentation without any errors or warnings (e.g. missing Unicode characters). See [Status of Rust Bookshelf](#status-of-rust-bookshelf) for up to date progress.
-- [ ] Put "tectonic" dependency in "pdf" feature configuration.
+- [x] Put "tectonic" dependency in "pdf" feature configuration.
 - [ ] Add "table of contents" mdbook toml option.
 - [x] Add "markdown" mdbook toml option.
 - [ ] Add "number of words" mdbook toml option.
@@ -210,7 +223,7 @@ Below is a list of features I am currently working on (loosely in a "top-down" d
 - [ ] Create documentation and move relevent docs to md2tex.
 - [ ] Add option for custom LaTeX headers.
 - [ ] Add option for alternative markdown-to-latex converter plugin.
-- [ ] Add test suites.
+- [x] Add test suites.
 - [ ] Cross compile binaries ([trust](https://github.com/japaric/trust))
 - [ ] Add option to generate PDF with [mdproof](https://github.com/Geemili/mdproof) to skip LaTeX dependencies.
 - [ ] Complete acordance with the [CommonMark spec](https://spec.commonmark.org/).
