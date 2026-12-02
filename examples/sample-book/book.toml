@@ -1,7 +1,6 @@
 [book]
 title = "My Book"
 authors = ["liam"]
-multilingual = false
 src = "src"
 
 [output.html]
