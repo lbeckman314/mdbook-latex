@@ -127,7 +127,7 @@ An [mdbook](https://github.com/rust-lang-nursery/mdBook) backend for generating 
 
 - [Rust](https://www.rust-lang.org/)
 - [mdbook](https://github.com/rust-lang/mdBook) 0.5 or newer
-- For PDF output: the [Tectonic support libraries](https://tectonic-typesetting.github.io/en-US/install.html#the-cargo-install-method) (harfbuzz, ICU, freetype, graphite2, fontconfig, libpng) and `pkg-config`, which the embedded Tectonic engine is linked against. On macOS: `brew install pkg-config harfbuzz icu4c freetype graphite2 fontconfig libpng`.
+- For PDF output: the [Tectonic support libraries](https://tectonic-typesetting.github.io/en-US/install.html#the-cargo-install-method) (harfbuzz, ICU, freetype, graphite2, fontconfig, libpng) and `pkg-config`, which the embedded Tectonic engine is linked against. On macOS: `brew install pkg-config harfbuzz icu4c freetype graphite2 fontconfig libpng`, then point pkg-config at Homebrew's ICU (which isn't linked by default) while installing: `PKG_CONFIG_PATH="$(brew --prefix icu4c)/lib/pkgconfig" cargo install mdbook-latex`.
 
 If you only need the `.tex` file (or prefer to run `xelatex`/`tectonic` yourself), you can skip the support libraries with `cargo install mdbook-latex --no-default-features`.
 

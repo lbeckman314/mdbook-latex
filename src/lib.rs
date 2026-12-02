@@ -257,6 +257,7 @@ fn write(path: &Path, data: &str) -> Result<()> {
 mod pdf {
     use anyhow::{anyhow, Context, Result};
     use std::path::Path;
+    use std::time::{Duration, SystemTime};
     use tectonic::config::PersistentConfig;
     use tectonic::driver::{OutputFormat, ProcessingSessionBuilder};
     use tectonic::status::termcolor::TermcolorStatusBackend;
@@ -286,7 +287,10 @@ mod pdf {
             .keep_logs(false)
             .keep_intermediates(false)
             .print_stdout(false)
-            .output_format(OutputFormat::Pdf);
+            .output_format(OutputFormat::Pdf)
+            // Without this, Tectonic dates the document 1 January 1970
+            // and `\today` prints the wrong date.
+            .build_date(build_date());
 
         let mut session = builder
             .create(&mut status)
@@ -301,6 +305,21 @@ mod pdf {
 
         log::info!("wrote {}", dir.join(format!("{stem}.pdf")).display());
         Ok(())
+    }
+
+    /// The document's build date: `SOURCE_DATE_EPOCH` if set (for
+    /// reproducible builds), otherwise now.
+    fn build_date() -> SystemTime {
+        match std::env::var("SOURCE_DATE_EPOCH") {
+            Ok(s) => match s.trim().parse::<u64>() {
+                Ok(secs) => SystemTime::UNIX_EPOCH + Duration::from_secs(secs),
+                Err(_) => {
+                    log::warn!("ignoring invalid SOURCE_DATE_EPOCH {s:?}");
+                    SystemTime::now()
+                }
+            },
+            Err(_) => SystemTime::now(),
+        }
     }
 }
 
