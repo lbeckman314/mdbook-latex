@@ -7,6 +7,10 @@ name = "mdbook-latex"
 readme = "README.md"
 repository = "https://github.com/lbeckman314/mdbook-latex"
 version = "0.3.0"
+rust-version = "1.91"
+keywords = ["mdbook", "latex", "pdf", "tectonic", "markdown"]
+categories = ["command-line-utilities", "text-processing"]
+include = ["/src", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE"]
 
 [features]
 default = ["pdf"]
