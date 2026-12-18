@@ -74,7 +74,7 @@ An [mdbook](https://github.com/rust-lang-nursery/mdBook) backend for generating 
 [mdbook-pdf]: https://github.com/lbeckman314/mdbook-latex/releases/download/v0.1.24/mdBook.Documentation.pdf
 [mdbook-latex]: https://github.com/lbeckman314/mdbook-latex/releases/download/v0.1.24/mdBook.Documentation.tex
 [mdbook-src]: https://github.com/rust-lang-nursery/mdBook/tree/master/book-example
-[mdbook-html]: https://rust-lang-nursery.github.io/mdBook/
+[mdbook-html]: https://rust-lang.github.io/mdBook/
 
 [example-pdf]: https://github.com/lbeckman314/mdbook-latex/releases
 [example-latex]: https://github.com/lbeckman314/mdbook-latex/releases
