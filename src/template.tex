@@ -1,23 +1,27 @@
 %% Packages and Settings
-\UseRawInputEncoding
 \documentclass{article}
 \usepackage[english]{babel}
-\usepackage{adjustbox}
 \usepackage{colortbl}
-\usepackage[T1]{fontenc}
+\usepackage{iftex}
+\ifXeTeX
+  % Tectonic is XeTeX-based: use OpenType fonts so that unicode text
+  % (curly quotes, dashes, accents, ...) is typeset rather than dropped.
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
+\usepackage[normalem]{ulem}
 
 % https://tex.stackexchange.com/questions/219174/issue-with-page-breaks-before-section-and-toc-hyperlinks?rq=1
 \usepackage{titlesec}
 \usepackage{hyperref}
 \newcommand{\sectionbreak}{\clearpage}
 
-\usepackage[utf8]{inputenc}
 \usepackage{listings}
 \usepackage{longtable}
-\usepackage{tabularx}
-\usepackage{tabu}
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{array}
@@ -26,10 +30,6 @@
 \newcolumntype{C}[1]{>{\PreserveBackslash\centering}m{#1}}
 \newcolumntype{R}[1]{>{\PreserveBackslash\raggedleft}p{#1}}
 \newcolumntype{L}[1]{>{\PreserveBackslash\raggedright}p{#1}}
-
-% https://tex.stackexchange.com/questions/143015/different-column-number-in-rows
-\usepackage{booktabs,multirow,tabularx}% http://ctan.org/pkg/{booktabs,multirow,tabularx}
-\newcommand{\makecell}[1]{\begin{tabular}{c}#1\end{tabular}}
 
 % https://tex.stackexchange.com/questions/823/remove-ugly-borders-around-clickable-cross-references-and-hyperlinks
 \hypersetup{
@@ -41,6 +41,7 @@
 
 %% Unicode rules.
 % https://tex.stackexchange.com/questions/215520/output-from-tree-command-in-a-listing
+\IfFileExists{newunicodechar.sty}{%
 \usepackage{newunicodechar}
 \newunicodechar{└}{{\smash{\raisebox{0.5ex}{\rule{0.5pt}{\dimexpr\baselineskip-1.5ex}}}\raisebox{0.5ex}{\rule{1ex}{0.5pt}}}}
 \newunicodechar{─}{{\raisebox{0.5ex}{\rule{1.5ex}{0.5pt}}}}
@@ -48,6 +49,7 @@
 \newunicodechar{’}{{'}}
 \newunicodechar{“}{{"}}
 \newunicodechar{”}{{"}}
+}{}
 
 %% Code highlighting.
 \definecolor{commentsColor}{rgb}{0.497495, 0.497587, 0.497464}
@@ -61,7 +63,6 @@
   captionpos=b,                    % sets the caption-position to bottom
   commentstyle=\color{commentsColor}\textit,    % comment style
   deletekeywords={...},            % if you want to delete keywords from the given language
-  escapeinside={\%*}{*)},          % if you want to add LaTeX within your code
   extendedchars=true,              % lets you use non-ASCII characters; for 8-bits encodings only, does not work with UTF-8
   frame=tb,	                   	   % adds a frame around the code
   keepspaces=true,                 % keeps spaces in text, useful for keeping indentation of code (possibly needs columns=flexible)
@@ -87,12 +88,11 @@
 
 %% Language definitions.
 \lstdefinelanguage{rust}{
-  keywords={typeof, new, true, false, catch, function, return, null, catch, switch, var, if, in, while, do, else, case, break},
-  ndkeywords={class, export, boolean, throw, implements, import, this},
-  sensitive=false,
+  keywords={as, async, await, break, const, continue, crate, dyn, else, enum, extern, false, fn, for, if, impl, in, let, loop, match, mod, move, mut, pub, ref, return, self, Self, static, struct, super, trait, true, type, union, unsafe, use, where, while},
+  ndkeywords={bool, char, str, String, i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize, f32, f64, Option, Result, Some, None, Ok, Err, Vec, Box},
+  sensitive=true,
   comment=[l]{//},
   morecomment=[s]{/*}{*/},
-  morestring=[b]',
   morestring=[b]"
 }
 
